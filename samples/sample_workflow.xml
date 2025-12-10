@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<POWERMART VERSION="10.2.0" REPOSITORY_VERSION="184">
+    <REPOSITORY NAME="SampleRepository" VERSION="184" CODEPAGE="UTF-8" DATABASETYPE="Oracle">
+        <FOLDER NAME="SampleFolder" GROUP="" OWNER="Administrator" SHARED="NOTSHARED" DESCRIPTION="">
+            <WORKFLOW NAME="wf_customer_load" DESCRIPTION="Workflow to load customer data" ISVALID="YES" OBJECTVERSION="1" VERSIONNUMBER="1">
+                
+                <!-- Session Task -->
+                <SESSION DESCRIPTION="Session for customer data load" NAME="s_m_customer_data_load" OBJECTVERSION="1" REUSABLE="NO" SORTORDER="0" TYPE="Session" VERSIONNUMBER="1">
+                    <ASSOCIATEDMAPPING NAME="m_customer_data_load"/>
+                    <PROPERTY NAME="General Options" VALUE=""/>
+                    <PROPERTY NAME="Mapping" VALUE="m_customer_data_load"/>
+                    <PROPERTY NAME="Source Connection" VALUE="Oracle_Connection"/>
+                    <PROPERTY NAME="Target Connection" VALUE="Oracle_Connection"/>
+                </SESSION>
+                
+                <!-- Command Task -->
+                <TASK DESCRIPTION="Send completion notification" NAME="cmd_send_notification" OBJECTVERSION="1" REUSABLE="NO" TYPE="Command" VERSIONNUMBER="1">
+                    <COMMAND NAME="send_notification" DESCRIPTION="Email notification">
+                        <COMMANDTEXT>echo "Customer data load completed successfully"</COMMANDTEXT>
+                    </COMMAND>
+                </TASK>
+                
+                <!-- Task Instances with Dependencies -->
+                <TASKINSTANCE DESCRIPTION="Session task instance" NAME="s_m_customer_data_load" TASKNAME="s_m_customer_data_load" TASKTYPE="Session">
+                    <SUCCESSOR NAME="cmd_send_notification"/>
+                </TASKINSTANCE>
+                
+                <TASKINSTANCE DESCRIPTION="Command task instance" NAME="cmd_send_notification" TASKNAME="cmd_send_notification" TASKTYPE="Command"/>
+                
+                <!-- Workflow Link -->
+                <WORKFLOWLINK FROMTASK="s_m_customer_data_load" TOTASK="cmd_send_notification" CONDITION="On Success"/>
+                
+                <!-- Connection Definition -->
+                <CONNECTION NAME="Oracle_Connection" TYPE="Relational" DATABASETYPE="Oracle" USERNAME="informatica" CONNECTIONSTRING="jdbc:oracle:thin:@localhost:1521:XE" DATABASE="XE"/>
+                
+            </WORKFLOW>
+        </FOLDER>
+    </REPOSITORY>
+</POWERMART>
+

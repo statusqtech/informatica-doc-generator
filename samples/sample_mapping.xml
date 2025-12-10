@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<POWERMART VERSION="10.2.0" REPOSITORY_VERSION="184">
+    <REPOSITORY NAME="SampleRepository" VERSION="184" CODEPAGE="UTF-8" DATABASETYPE="Oracle">
+        <FOLDER NAME="SampleFolder" GROUP="" OWNER="Administrator" SHARED="NOTSHARED" DESCRIPTION="">
+            <MAPPING NAME="m_customer_data_load" DESCRIPTION="Customer data transformation mapping" ISVALID="YES" OBJECTVERSION="1" VERSIONNUMBER="1">
+                
+                <!-- Source Definition -->
+                <SOURCE BUSINESSNAME="" DATABASETYPE="Oracle" DESCRIPTION="" NAME="src_customers" OBJECTVERSION="1" VERSIONNUMBER="1" TYPE="Relational">
+                    <FIELD BUSINESSNAME="" DATATYPE="integer" DESCRIPTION="" NAME="customer_id" PRECISION="10" SCALE="0"/>
+                    <FIELD BUSINESSNAME="" DATATYPE="string" DESCRIPTION="" NAME="first_name" PRECISION="50" SCALE="0"/>
+                    <FIELD BUSINESSNAME="" DATATYPE="string" DESCRIPTION="" NAME="last_name" PRECISION="50" SCALE="0"/>
+                    <FIELD BUSINESSNAME="" DATATYPE="string" DESCRIPTION="" NAME="email" PRECISION="100" SCALE="0"/>
+                    <FIELD BUSINESSNAME="" DATATYPE="date/time" DESCRIPTION="" NAME="created_date" PRECISION="19" SCALE="0"/>
+                </SOURCE>
+                
+                <!-- Target Definition -->
+                <TARGET BUSINESSNAME="" DATABASETYPE="Oracle" DESCRIPTION="" NAME="tgt_customer_dim" OBJECTVERSION="1" TABLE="CUSTOMER_DIM" TYPE="Relational" VERSIONNUMBER="1">
+                    <FIELD BUSINESSNAME="" DATATYPE="integer" DESCRIPTION="" KEYTYPE="Primary Key" NAME="customer_id" PRECISION="10" SCALE="0"/>
+                    <FIELD BUSINESSNAME="" DATATYPE="string" DESCRIPTION="" KEYTYPE="Not a Key" NAME="full_name" PRECISION="101" SCALE="0"/>
+                    <FIELD BUSINESSNAME="" DATATYPE="string" DESCRIPTION="" KEYTYPE="Not a Key" NAME="email" PRECISION="100" SCALE="0"/>
+                    <FIELD BUSINESSNAME="" DATATYPE="date/time" DESCRIPTION="" KEYTYPE="Not a Key" NAME="created_date" PRECISION="19" SCALE="0"/>
+                </TARGET>
+                
+                <!-- Expression Transformation -->
+                <TRANSFORMATION DESCRIPTION="Concatenate first and last name" NAME="exp_full_name" OBJECTVERSION="1" REUSABLE="NO" TYPE="Expression" VERSIONNUMBER="1">
+                    <FIELD DATATYPE="integer" DESCRIPTION="" NAME="customer_id" PORTTYPE="INPUT" PRECISION="10" SCALE="0"/>
+                    <FIELD DATATYPE="string" DESCRIPTION="" NAME="first_name" PORTTYPE="INPUT" PRECISION="50" SCALE="0"/>
+                    <FIELD DATATYPE="string" DESCRIPTION="" NAME="last_name" PORTTYPE="INPUT" PRECISION="50" SCALE="0"/>
+                    <FIELD DATATYPE="string" DESCRIPTION="" NAME="email" PORTTYPE="INPUT" PRECISION="100" SCALE="0"/>
+                    <FIELD DATATYPE="date/time" DESCRIPTION="" NAME="created_date" PORTTYPE="INPUT" PRECISION="19" SCALE="0"/>
+                    <FIELD DATATYPE="integer" DESCRIPTION="" NAME="customer_id" PORTTYPE="OUTPUT" PRECISION="10" SCALE="0"/>
+                    <FIELD DATATYPE="string" DESCRIPTION="" NAME="full_name" PORTTYPE="OUTPUT" PRECISION="101" SCALE="0"/>
+                    <FIELD DATATYPE="string" DESCRIPTION="" NAME="email" PORTTYPE="OUTPUT" PRECISION="100" SCALE="0"/>
+                    <FIELD DATATYPE="date/time" DESCRIPTION="" NAME="created_date" PORTTYPE="OUTPUT" PRECISION="19" SCALE="0"/>
+                    <EXPRESSION>TRIM(first_name) || ' ' || TRIM(last_name)</EXPRESSION>
+                </TRANSFORMATION>
+                
+                <!-- Connectors: Source to Expression -->
+                <CONNECTOR FROMFIELD="customer_id" FROMINSTANCE="src_customers" FROMINSTANCETYPE="Source Definition" TOFIELD="customer_id" TOINSTANCE="exp_full_name" TOINSTANCETYPE="Expression"/>
+                <CONNECTOR FROMFIELD="first_name" FROMINSTANCE="src_customers" FROMINSTANCETYPE="Source Definition" TOFIELD="first_name" TOINSTANCE="exp_full_name" TOINSTANCETYPE="Expression"/>
+                <CONNECTOR FROMFIELD="last_name" FROMINSTANCE="src_customers" FROMINSTANCETYPE="Source Definition" TOFIELD="last_name" TOINSTANCE="exp_full_name" TOINSTANCETYPE="Expression"/>
+                <CONNECTOR FROMFIELD="email" FROMINSTANCE="src_customers" FROMINSTANCETYPE="Source Definition" TOFIELD="email" TOINSTANCE="exp_full_name" TOINSTANCETYPE="Expression"/>
+                <CONNECTOR FROMFIELD="created_date" FROMINSTANCE="src_customers" FROMINSTANCETYPE="Source Definition" TOFIELD="created_date" TOINSTANCE="exp_full_name" TOINSTANCETYPE="Expression"/>
+                
+                <!-- Connectors: Expression to Target -->
+                <CONNECTOR FROMFIELD="customer_id" FROMINSTANCE="exp_full_name" FROMINSTANCETYPE="Expression" TOFIELD="customer_id" TOINSTANCE="tgt_customer_dim" TOINSTANCETYPE="Target Definition"/>
+                <CONNECTOR FROMFIELD="full_name" FROMINSTANCE="exp_full_name" FROMINSTANCETYPE="Expression" TOFIELD="full_name" TOINSTANCE="tgt_customer_dim" TOINSTANCETYPE="Target Definition"/>
+                <CONNECTOR FROMFIELD="email" FROMINSTANCE="exp_full_name" FROMINSTANCETYPE="Expression" TOFIELD="email" TOINSTANCE="tgt_customer_dim" TOINSTANCETYPE="Target Definition"/>
+                <CONNECTOR FROMFIELD="created_date" FROMINSTANCE="exp_full_name" FROMINSTANCETYPE="Expression" TOFIELD="created_date" TOINSTANCE="tgt_customer_dim" TOINSTANCETYPE="Target Definition"/>
+                
+            </MAPPING>
+        </FOLDER>
+    </REPOSITORY>
+</POWERMART>
+
